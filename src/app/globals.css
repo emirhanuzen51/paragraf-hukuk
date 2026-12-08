@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/*
+ * PARAGRAF — "Aydınlık Ortaklık"
+ * Sıcak beyaz zemin, derin hukuk yeşili, bakır vurgu; zarif serif başlıklar.
+ */
+@theme {
+  --color-canvas: #faf8f4;
+  --color-stone: #f1ece3;
+  --color-sand: #e7dfd1;
+  --color-ink: #16201c;
+  --color-mute: #5b6661;
+  --color-forest: #0f3d33;
+  --color-forest-2: #17574a;
+  --color-mint: #dde9e2;
+  --color-mint-2: #eef4f0;
+  --color-copper: #9c4b29;
+  --color-copper-soft: #e9c9b5;
+
+  --font-sans: var(--font-tight), system-ui, sans-serif;
+  --font-serif: var(--font-news), Georgia, serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+
+  --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--color-forest);
+  color: var(--color-canvas);
+}
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 3px;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Kâğıt dokusu */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Kayan şerit */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 52s linear infinite;
+}
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Çizgili kâğıt */
+.ruled {
+  background-image: linear-gradient(to bottom, rgba(22, 32, 28, 0.07) 1px, transparent 1px);
+  background-size: 100% 2.1rem;
+}
+
+/* Hafif ızgara arka plan */
+.gridlines {
+  background-image:
+    linear-gradient(to right, rgba(15, 61, 51, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 61, 51, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Dış çizgili dev yazı */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(15, 61, 51, 0.18);
+}
+
+/* Yumuşak gölge */
+.lift {
+  box-shadow: 0 1px 0 rgba(22, 32, 28, 0.04), 0 18px 50px -24px rgba(15, 61, 51, 0.28);
+}
+
+/* İmleç */
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Sayfa geçişi */
+.page-in {
+  animation: page-in 0.8s var(--ease-ink) both;
+}
+@keyframes page-in {
+  from { opacity: 0.001; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
