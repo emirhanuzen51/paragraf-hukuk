@@ -408,32 +408,64 @@ const ROOMS = [
 
 export function Office() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["4%", "-18%"]);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [maxX, setMaxX] = useState(0);
+
+  useEffect(() => {
+    const update = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const last = track.lastElementChild as HTMLElement | null;
+      if (!last) return;
+      const rightPad = Math.max(32, (window.innerWidth - 1400) / 2 + 32);
+      const overflow = last.offsetLeft + last.offsetWidth - (window.innerWidth - rightPad);
+      setMaxX(Math.max(0, overflow));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    if (trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -maxX]);
+
   return (
-    <section ref={ref} className="overflow-hidden bg-canvas py-28 lg:py-36">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
-        <div className="mb-14 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <div>
-            <Kicker n="05">Büro</Kicker>
-            <Lines className={H2} lines={["Gizli konuşmalar için", <em key="a" className="text-forest">sakin bir yer.</em>]} />
+    <section ref={ref} className="relative bg-canvas lg:h-[180vh]">
+      <div className="py-24 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden lg:py-0">
+        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
+            <div>
+              <Kicker n="05">Büro</Kicker>
+              <Lines className={H2} lines={["Gizli konuşmalar için", <em key="a" className="text-forest">sakin bir yer.</em>]} />
+            </div>
+            <p className="max-w-sm text-[15.5px] leading-relaxed text-mute">{site.address}. Görüşmelerin tamamı randevuyla ve kapalı toplantı odalarında yapılır.</p>
           </div>
-          <p className="max-w-sm text-[15.5px] leading-relaxed text-mute">{site.address}. Görüşmelerin tamamı randevuyla ve kapalı toplantı odalarında yapılır.</p>
+        </div>
+        <div className="overflow-x-auto [scrollbar-width:none] lg:overflow-visible">
+          <motion.div
+            ref={trackRef}
+            style={{ x }}
+            className="flex w-max gap-5 px-5 sm:px-8 lg:pl-[max(2rem,calc((100vw-1400px)/2+2rem))] lg:pr-8"
+          >
+            {ROOMS.map((r, i) => (
+              <figure key={r.t} className={`group relative shrink-0 overflow-hidden rounded-[1.75rem] ${i === 0 ? "w-[82vw] sm:w-[56vw] lg:w-[44vw]" : "w-[72vw] sm:w-[44vw] lg:w-[34vw]"}`}>
+                <div className="relative aspect-[4/3] w-full">
+                  <Image src={r.src} alt={r.t} fill sizes="(min-width:1024px) 44vw, 82vw" className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-ink)] group-hover:scale-105" />
+                </div>
+                <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/92 p-4 backdrop-blur sm:p-5">
+                  <p className="font-serif text-[1.3rem] leading-tight">{r.t}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-mute">{r.d}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </motion.div>
         </div>
       </div>
-      <motion.div style={{ x }} className="flex gap-5 pl-5 sm:pl-8 lg:pl-[max(2rem,calc((100vw-1400px)/2+2rem))]">
-        {ROOMS.map((r, i) => (
-          <figure key={r.t} className={`group relative shrink-0 overflow-hidden rounded-[1.75rem] ${i === 0 ? "w-[82vw] sm:w-[56vw] lg:w-[46vw]" : "w-[72vw] sm:w-[40vw] lg:w-[32vw]"}`}>
-            <div className="relative aspect-[4/3]">
-              <Image src={r.src} alt={r.t} fill sizes="(min-width:1024px) 46vw, 82vw" className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-ink)] group-hover:scale-105" />
-            </div>
-            <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/92 p-4 backdrop-blur sm:p-5">
-              <p className="font-serif text-[1.3rem] leading-tight">{r.t}</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-mute">{r.d}</p>
-            </figcaption>
-          </figure>
-        ))}
-      </motion.div>
     </section>
   );
 }
@@ -454,10 +486,9 @@ export function Team() {
           {team.map((m, i) => (
             <Reveal key={m.name} delay={i * 0.08}>
               <article className="group h-full overflow-hidden rounded-[1.5rem] border border-forest/10 bg-white lift">
-                <div className={`relative aspect-[5/4] overflow-hidden ${i % 2 ? "bg-mint" : "bg-sand/70"}`}>
-                  <div className="gridlines absolute inset-0 opacity-60" />
-                  <span className="absolute inset-0 grid place-items-center font-serif text-[6.5rem] font-light italic text-forest/25 transition-all duration-700 group-hover:scale-110 group-hover:text-forest/70">{initialsOf(m.name)}</span>
-                  <span className="absolute left-5 top-5 rounded-full bg-white/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-forest">{m.langs}</span>
+                <div className="relative aspect-[4/4] overflow-hidden bg-mint">
+                  <img src={m.photo} alt={`Av. ${m.name}`} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-forest backdrop-blur">{m.langs}</span>
                 </div>
                 <div className="p-6">
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-copper">{m.role}</p>

@@ -4,6 +4,7 @@ import "./globals.css";
 import { site } from "@/lib/site";
 import { areas } from "@/lib/areas";
 import { Cursor, Footer, Header, Preloader } from "@/components/chrome";
+import { FloatingContact, LocationMap } from "@/components/contact-dock";
 import { SmoothScroll } from "@/components/motion";
 
 const tight = Inter_Tight({ subsets: ["latin", "latin-ext"], variable: "--font-tight", display: "swap" });
@@ -47,7 +48,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="grain" aria-hidden />
         <Header />
         <main id="icerik">{children}</main>
+        <LocationMap />
         <Footer />
+        <FloatingContact />
       </body>
     </html>
   );
